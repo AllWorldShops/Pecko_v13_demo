@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_product_detail" model="report.paperformat">
+        <field name="name">Product Details Landscape</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_spacing">15</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_product_detail" model="ir.actions.report">
+        <field name="name">Product Details Report</field>
+        <field name="model">product.detail.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">product_detail_report.report_product_detail</field>
+        <field name="report_file">product_detail_report.report_product_detail</field>
+        <field name="paperformat_id" ref="paperformat_product_detail"/>
+        <field name="print_report_name">'Product_Details_Report'</field>
+    </record>
+
+    <template id="report_product_detail">
+        <t t-call="web.html_container">
+            <t t-call="web.internal_layout">
+                <div class="page" style="font-size:8px;">
+                    <h4 class="text-center" style="margin-bottom:2px;">Product Details Report</h4>
+                    <p class="text-center" style="margin-bottom:8px;">
+                        <span t-esc="company.name"/> | <span t-esc="date"/>
+                    </p>
+                    <table class="table table-sm table-bordered" style="width:100%; font-size:8px;">
+                        <thead>
+                            <tr style="background-color:#D9E1F2;">
+                                <th>Internal Reference</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Manufacturer/Customer Name</th>
+                                <th>Base UoM</th>
+                                <th class="text-end">Base Cost</th>
+                                <th>Cost Currency</th>
+                                <th>Vendor</th>
+                                <th class="text-end">Vendor Price</th>
+                                <th>Vendor Currency</th>
+                                <th>Vendor UoM</th>
+                                <th class="text-end" style="color:#C00000;">Quantity On Hand</th>
+                                <th class="text-end">Total MO QTY</th>
+                                <th class="text-end">Open Purchase Order</th>
+                                <th class="text-end">MRP Purchase Order</th>
+                                <th class="text-end">Open Sale Order</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="r">
+                                <tr>
+                                    <td><span t-esc="r['ref']"/></td>
+                                    <td><span t-esc="r['name']"/></td>
+                                    <td><span t-esc="r['description']"/></td>
+                                    <td><span t-esc="r['manufacturer']"/></td>
+                                    <td><span t-esc="r['uom']"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['cost'])"/></td>
+                                    <td><span t-esc="r['cost_currency']"/></td>
+                                    <td><span t-esc="r['vendor']"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['vendor_price'])"/></td>
+                                    <td><span t-esc="r['vendor_currency']"/></td>
+                                    <td><span t-esc="r['vendor_uom']"/></td>
+                                    <td class="text-end" style="color:#C00000; font-weight:bold;"><span t-esc="'{:,.2f}'.format(r['qty_available'])"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['mo_qty'])"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['po_qty'])"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['mrp_po_qty'])"/></td>
+                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(r['so_qty'])"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color:#F2F2F2; font-weight:bold;">
+                                <td colspan="11">Total</td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(sum(r['qty_available'] for r in rows))"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(sum(r['mo_qty'] for r in rows))"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(sum(r['po_qty'] for r in rows))"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(sum(r['mrp_po_qty'] for r in rows))"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(sum(r['so_qty'] for r in rows))"/></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
